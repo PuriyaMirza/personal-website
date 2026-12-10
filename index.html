@@ -54,6 +54,10 @@ h1 {
   color: var(--stone);
 }
 
+.more { margin: 22px 0 0; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; }
+.more a { color: var(--paper); text-underline-offset: 4px; }
+.more a:hover, .more a:focus-visible { color: #a8845a; }
+
 /* Background column lines */
 .lines { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 .line { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(246, 243, 238, var(--line-a)); }
@@ -79,6 +83,7 @@ h1 {
   <header>
     <h1>Puriya Mirza</h1>
     <p class="title">Product Manager, New York City</p>
+    <p class="more"><a href="/projects">See what I’ve been building</a></p>
   </header>
 </main>
 
