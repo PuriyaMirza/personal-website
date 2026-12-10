@@ -1,16 +1,7 @@
 {
   "headers": [
     {
-      "source": "/projects",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        }
-      ]
-    },
-    {
-      "source": "/projects/(.*)",
+      "source": "/projects/(.+)",
       "headers": [
         {
           "key": "X-Robots-Tag",

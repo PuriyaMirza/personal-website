@@ -132,6 +132,27 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
   .pd { grid-template-columns: 1fr; gap: 20px; }
 }
 
+/* Live apps: a plain list of every app a visitor can open today */
+.live { margin-inline: 40px; padding-bottom: 150px; }
+.live-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid rgba(246,243,238,0.15); }
+.live-head h2 { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(36px, 4vw, 56px); line-height: 1; }
+.live-head p { margin: 0; color: var(--stone); font-weight: 300; max-width: 34ch; }
+.apps { list-style: none; margin: 0; padding: 0; }
+.apps a { display: grid; grid-template-columns: 3ch minmax(0, 1.1fr) minmax(0, 1.6fr) auto; align-items: baseline; gap: 24px; padding: 22px 0; border-bottom: 1px solid rgba(246,243,238,0.15); text-decoration: none; }
+.apps .n { color: var(--stone); }
+.apps .name { font-family: var(--display); font-weight: 300; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.05; }
+.apps .what { color: var(--stone); font-weight: 300; }
+.apps .go { font-size: 13px; letter-spacing: 0.04em; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.apps a:hover .name, .apps a:hover .go, .apps a:focus-visible .name, .apps a:focus-visible .go { color: var(--brass); }
+.apps a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 999px) {
+  .live { margin-inline: 0; padding-bottom: 96px; }
+  .live-head { flex-direction: column; gap: 10px; }
+  .apps a { grid-template-columns: 3ch minmax(0, 1fr) auto; row-gap: 6px; }
+  .apps .what { grid-column: 2 / 4; grid-row: 2; }
+}
+
 /* Next slot + footer */
 .next { margin: 120px 0 0 calc(100% * var(--spine-f) + 107px); width: 340px; max-width: calc(100% - 28px); height: 150px; display: grid; place-items: center; border: 1px dashed rgba(246,243,238,0.35); color: var(--stone); font-weight: 300; }
 @media (max-width: 999px) { .next { margin-left: 28px; } }
@@ -148,7 +169,7 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
   <header class="top">
     <a class="logo" href="/" id="top">Puriya Mirza</a>
     <span class="cap tag">A working log</span>
-    <nav class="nav cap" aria-label="Main"><a href="#about">About</a><a href="#contact">Contact</a></nav>
+    <nav class="nav cap" aria-label="Main"><a href="#live">Live apps</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
   </header>
 
   <section class="intro" id="about">
@@ -157,6 +178,21 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
       <span class="hello">(Hello)</span>
       <p>Product manager in New York City. These are the small tools I’ve built on the side, grouped by what they’re for.</p>
     </div>
+  </section>
+
+  <section class="live" id="live" aria-labelledby="live-title">
+    <div class="live-head">
+      <h2 id="live-title">Live apps</h2>
+      <p>Everything here is open to try, no account needed.</p>
+    </div>
+    <ol class="apps">
+      <li><a href="https://sargasso-chi.vercel.app" target="_blank" rel="noopener"><span class="n cap">01</span><span class="name">Sargassum Map</span><span class="what">Where floating sargassum is across the Caribbean, from USF satellite data.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
+      <li><a href="https://weather-dashboard-one-neon.vercel.app" target="_blank" rel="noopener"><span class="n cap">02</span><span class="name">Custom Weather Dashboard</span><span class="what">Your weather, showing only the cards you care about.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
+      <li><a href="https://travel-translator-phi.vercel.app" target="_blank" rel="noopener"><span class="n cap">03</span><span class="name">Situational Travel Translator</span><span class="what">What a local would actually say, for the moment you’re in.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
+      <li><a href="https://nyc-bird-tracker.vercel.app" target="_blank" rel="noopener"><span class="n cap">04</span><span class="name">Central Park Birding</span><span class="what">What’s been seen in the park lately, field-guide pages and a log of your walks.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
+      <li><a href="https://flight-price-tracker-one.vercel.app" target="_blank" rel="noopener"><span class="n cap">05</span><span class="name">JFK Fares</span><span class="what">What people actually paid to fly out of JFK, from the DOT’s ticket survey.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
+      <li><a href="https://amtrak-explorer.vercel.app" target="_blank" rel="noopener"><span class="n cap">06</span><span class="name">Amtrak Explorer</span><span class="what">Amtrak stations and routes, and schedule questions answered in plain English.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
+    </ol>
   </section>
 
   <main class="tl" id="work">
@@ -190,7 +226,7 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
             <figure class="shot"><img src="/img/landing-2.webp" width="640" height="1309" loading="lazy" alt="Landing Checklist for flight BA178: arrival weather and the stages from taxi to transport"></figure>
           </div>
           <div class="text">
-            <div class="meta"><span class="chip live">Live</span><span class="cap stack">Next.js · Aviationstack · Open-Meteo</span></div>
+            <div class="meta"><span class="chip">In progress</span><span class="cap stack">Next.js · Aviationstack · Open-Meteo</span></div>
             <h3>Landing Checklist</h3>
             <p class="lede">Enter a flight number and get a stage-by-stage plan from wheels-down at Heathrow to the curb.</p>
             <div class="pd">
@@ -198,7 +234,7 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
               <div><span class="hello">(Decision)</span><p>A timeline instead of a dashboard, saved for offline use, with every estimate labelled by how sure it is.</p></div>
             </div>
             <div class="built"><span class="hello">(Built with)</span><p class="cap">Next.js · React · TypeScript · Tailwind · Zod · Serwist · IndexedDB · Aviationstack · Open‑Meteo · Vercel · Claude&nbsp;Code</p></div>
-            <div class="links"><a href="https://landing-checklist.vercel.app" target="_blank" rel="noopener">Try the app</a><span>·</span><span class="soon">Case study soon</span></div>
+            <div class="links"><span class="soon">App opening soon</span><span>·</span><span class="soon">Case study soon</span></div>
           </div>
         </article>
         <article class="entry amtrak">
