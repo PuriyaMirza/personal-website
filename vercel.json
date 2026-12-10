@@ -27,5 +27,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/projects/sargassum-map/data-visualizer",
+      "destination": "/projects/sargassum-map/system-diagram",
+      "permanent": true
+    },
+    {
+      "source": "/projects/sargassum-map/data-visualizer/",
+      "destination": "/projects/sargassum-map/system-diagram",
+      "permanent": true
+    }
   ]
 }
