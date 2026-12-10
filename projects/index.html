@@ -134,7 +134,16 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
 
 /* Live apps: a plain list of every app a visitor can open today */
 .live { margin-inline: 40px; padding-bottom: 150px; }
-.live-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid rgba(246,243,238,0.15); }
+.live-head { display: flex; align-items: center; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid rgba(246,243,238,0.15); cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.live-head::-webkit-details-marker { display: none; }
+.live-head:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
+.live-title { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+/* Arrow: 44px tap target, chevron points down when closed, flips up when open */
+.chev { flex: none; position: relative; width: 44px; height: 44px; border: 1px solid rgba(246,243,238,0.3); border-radius: 50%; transition: border-color .2s; }
+.chev::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: translate(-50%, -70%) rotate(45deg); transition: transform .25s ease; }
+.live-acc[open] .chev::before { transform: translate(-50%, -30%) rotate(-135deg); }
+.live-head:hover .chev, .live-head:hover h2 { color: var(--brass); border-color: var(--brass); }
+@media (prefers-reduced-motion: reduce) { .chev::before { transition: none; } }
 .live-head h2 { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(36px, 4vw, 56px); line-height: 1; }
 .live-head p { margin: 0; color: var(--stone); font-weight: 300; max-width: 34ch; }
 .apps { list-style: none; margin: 0; padding: 0; }
@@ -148,7 +157,7 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 999px) {
   .live { margin-inline: 0; padding-bottom: 96px; }
-  .live-head { flex-direction: column; gap: 10px; }
+  .live-title { flex-direction: column; gap: 10px; }
   .apps a { grid-template-columns: 3ch minmax(0, 1fr) auto; row-gap: 6px; }
   .apps .what { grid-column: 2 / 4; grid-row: 2; }
 }
@@ -181,10 +190,11 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
   </section>
 
   <section class="live" id="live" aria-labelledby="live-title">
-    <div class="live-head">
-      <h2 id="live-title">Live apps</h2>
-      <p>Everything here is open to try, no account needed.</p>
-    </div>
+    <details class="live-acc" id="live-acc">
+    <summary class="live-head">
+      <span class="live-title"><h2 id="live-title">Live apps</h2><p>Everything here is open to try, no account needed.</p></span>
+      <span class="chev" aria-hidden="true"></span>
+    </summary>
     <ol class="apps">
       <li><a href="https://sargasso-chi.vercel.app" target="_blank" rel="noopener"><span class="n cap">01</span><span class="name">Sargassum Map</span><span class="what">Where floating sargassum is across the Caribbean, from USF satellite data.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
       <li><a href="https://weather-dashboard-one-neon.vercel.app" target="_blank" rel="noopener"><span class="n cap">02</span><span class="name">Custom Weather Dashboard</span><span class="what">Your weather, showing only the cards you care about.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
@@ -193,6 +203,7 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
       <li><a href="https://flight-price-tracker-one.vercel.app" target="_blank" rel="noopener"><span class="n cap">05</span><span class="name">JFK Fares</span><span class="what">What people actually paid to fly out of JFK, from the DOT’s ticket survey.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
       <li><a href="https://amtrak-explorer.vercel.app" target="_blank" rel="noopener"><span class="n cap">06</span><span class="name">Amtrak Explorer</span><span class="what">Amtrak stations and routes, and schedule questions answered in plain English.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
     </ol>
+    </details>
   </section>
 
   <main class="tl" id="work">
@@ -299,6 +310,16 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
   </footer>
 </div>
 
+<script>
+// Live apps accordion: open it when arriving via the "Live apps" link or a #live URL
+(() => {
+  const acc = document.getElementById('live-acc');
+  const openIfLive = () => { if (location.hash === '#live') acc.open = true; };
+  document.querySelectorAll('a[href="#live"]').forEach(a => a.addEventListener('click', () => { acc.open = true; }));
+  window.addEventListener('hashchange', openIfLive);
+  openIfLive();
+})();
+</script>
 <script>
 (() => {
   const root = document.documentElement;
