@@ -152,8 +152,8 @@ section{margin-top:clamp(40px,5vw,64px)}
 .acc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer}
 .acc>summary::-webkit-details-marker{display:none}
 .acc>summary h3{margin:0}
-.acc>summary::after{content:"";flex:none;width:9px;height:9px;margin-right:6px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
-.acc[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.acc>summary::after{content:"";flex:none;width:9px;height:9px;margin-right:6px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(-45deg);transition:transform .2s}
+.acc[open]>summary::after{transform:translateY(-3px) rotate(45deg)}
 .acc>summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .acc[open]>:not(summary){margin:4px 0 16px}
 .head .notes{width:100%;max-width:640px;margin-inline:auto}

@@ -139,10 +139,10 @@ section.live { margin-inline: 40px; padding-bottom: 150px; }
 .live-head::-webkit-details-marker { display: none; }
 .live-head:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
 .live-title { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
-/* Arrow: 44px tap target, chevron points down when closed, flips up when open */
+/* Arrow: 44px tap target, chevron points right when closed, down when open */
 .chev { flex: none; position: relative; width: 44px; height: 44px; border: 1px solid rgba(246,243,238,0.3); border-radius: 50%; transition: border-color .2s; }
-.chev::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: translate(-50%, -70%) rotate(45deg); transition: transform .25s ease; }
-.live-acc[open] .chev::before { transform: translate(-50%, -30%) rotate(-135deg); }
+.chev::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: translate(-70%, -50%) rotate(-45deg); transition: transform .25s ease; }
+.live-acc[open] .chev::before { transform: translate(-50%, -70%) rotate(45deg); }
 .live-head:hover .chev, .live-head:hover h2 { color: var(--brass); border-color: var(--brass); }
 @media (prefers-reduced-motion: reduce) { .chev::before { transition: none; } }
 .live-head h2 { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(36px, 4vw, 56px); line-height: 1; }
