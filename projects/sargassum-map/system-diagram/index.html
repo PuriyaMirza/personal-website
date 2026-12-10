@@ -104,7 +104,7 @@ p{margin:0}
 @media (pointer:coarse){.lab3::before{content:"";position:absolute;inset:-9px -6px}}
 .lab3.on .chip,.lab3:hover .chip,.lab3.hi .chip{box-shadow:0 0 0 3px var(--wash2)}
 .lab3:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.model.nolab .lab3,.model.nolab .flab{display:none!important}
+.model.nolab .lab3 span,.model.nolab .flab{display:none!important}
 .flab{display:block;font-size:12px;font-style:italic;color:var(--muted);white-space:nowrap;pointer-events:none;text-shadow:0 0 2px var(--paper),0 0 4px var(--paper),0 0 7px var(--paper)}
 .flab.dim{opacity:.25}
 .model.expanded{position:fixed;inset:0;z-index:20;margin:0;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--paper);display:flex;flex-direction:column}
@@ -932,8 +932,10 @@ btn('top').addEventListener('click', () => { select(null); overview(false, TOP);
 function togglePersp() { const t = controls.target.clone(), d = curDir(), h = halfHOf(); ortho = !ortho; press(btn('persp'), !ortho); makeCam(t, d, h); }
 btn('persp').addEventListener('click', togglePersp);
 btn('spin').addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; press(btn('spin'), controls.autoRotate); });
-function setLabels(on) { labelsOn = on; press(btn('labels'), on); root.classList.toggle('nolab', !on); shade(); remeasure(); }
-btn('labels').addEventListener('click', () => setLabels(!labelsOn));
+/* Labels toggle hides only the names; the code chips (D1, P3…) and their leaders stay */
+let namesOn = true;
+function setLabels(on) { namesOn = on; press(btn('labels'), on); root.classList.toggle('nolab', !on); shade(); remeasure(); }
+btn('labels').addEventListener('click', () => setLabels(!namesOn));
 btn('ex').addEventListener('input', e => { ex = +e.target.value; applyEx(); });
 root.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.flow, on = b.getAttribute('aria-pressed') !== 'true'; press(b, on); KIND[k] = on;
