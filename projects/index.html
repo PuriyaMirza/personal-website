@@ -133,7 +133,7 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
 }
 
 /* Live apps: a plain list of every app a visitor can open today */
-.live { margin-inline: 40px; padding-bottom: 150px; }
+section.live { margin-inline: 40px; padding-bottom: 150px; }
 .live-head { display: flex; align-items: center; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid rgba(246,243,238,0.15); cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
 .live-head::-webkit-details-marker { display: none; }
 .live-head:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
@@ -156,7 +156,7 @@ a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
 .apps a:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 999px) {
-  .live { margin-inline: 0; padding-bottom: 96px; }
+  section.live { margin-inline: 0; padding-bottom: 96px; }
   .live-title { flex-direction: column; gap: 10px; }
   .apps a { grid-template-columns: 3ch minmax(0, 1fr) auto; row-gap: 6px; }
   .apps .what { grid-column: 2 / 4; grid-row: 2; }
