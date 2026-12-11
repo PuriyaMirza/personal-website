@@ -169,6 +169,25 @@ section.live { margin-inline: 40px; padding-bottom: 150px; }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-inline: 40px; padding-block: 28px 48px; border-top: 1px solid rgba(246,243,238,0.15); }
 @media (max-width: 999px) { .foot { margin-inline: 0; } }
 .foot .copy { color: var(--stone); font-weight: 300; }
+
+/* Contact dialog */
+.cdlg { width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 1px solid rgba(246,243,238,0.2); border-radius: 12px; background: var(--ink); color: var(--paper); }
+.cdlg::backdrop { background: rgba(10,10,9,0.75); }
+.cdlg form { display: grid; gap: 18px; padding: 32px; }
+.cdlg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.cdlg h2 { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(34px, 4vw, 44px); line-height: 1; }
+.cdlg-head p { margin: 8px 0 0; color: var(--stone); font-size: 15px; }
+.cdlg-x { flex: none; width: 44px; height: 44px; border: 1px solid rgba(246,243,238,0.3); border-radius: 50%; background: none; color: inherit; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.cdlg-x:hover { color: var(--brass); border-color: var(--brass); }
+.cdlg label { display: grid; gap: 6px; color: var(--stone); }
+.cdlg input, .cdlg textarea { width: 100%; padding: 12px 14px; border: 1px solid rgba(246,243,238,0.3); border-radius: 8px; background: transparent; color: var(--paper); font: inherit; font-size: 16px; }
+.cdlg textarea { min-height: 140px; resize: vertical; }
+.cdlg input:focus-visible, .cdlg textarea:focus-visible, .cdlg button:focus-visible { outline: 1px solid var(--brass); outline-offset: 2px; border-color: var(--brass); }
+.cdlg-send { justify-self: start; padding: 12px 28px; border: 1px solid var(--brass); border-radius: 999px; background: none; color: var(--brass); font: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+.cdlg-send:hover { background: var(--brass); color: var(--ink); }
+.cdlg-send:disabled { opacity: 0.5; cursor: wait; }
+.cdlg-status { margin: 0; min-height: 1.6em; color: var(--stone); font-size: 15px; }
+.cdlg .hp { display: none; }
 </style>
 </head>
 <body>
@@ -179,7 +198,7 @@ section.live { margin-inline: 40px; padding-bottom: 150px; }
   <header class="top">
     <a class="logo" href="/" id="top">Puriya Mirza</a>
     <span class="cap tag">A working log</span>
-    <nav class="nav cap" aria-label="Main"><a href="#live">Live apps</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+    <nav class="nav cap" aria-label="Main"><a href="#live">Live apps</a><a href="#about">About</a><a href="#contact" data-contact>Contact</a></nav>
   </header>
 
   <section class="intro" id="about">
@@ -329,7 +348,7 @@ section.live { margin-inline: 40px; padding-bottom: 150px; }
   </main>
 
   <footer class="foot cap" id="contact">
-    <span><a href="mailto:contact@puriyamirza.com">Email</a> · <a href="https://github.com/PuriyaMirza" target="_blank" rel="noopener">GitHub</a></span>
+    <span><a href="mailto:contact@puriyamirza.com" data-contact>Email</a> · <a href="https://github.com/PuriyaMirza" target="_blank" rel="noopener">GitHub</a></span>
     <span class="copy">© 2026 Puriya Mirza</span>
   </footer>
 </div>
@@ -405,6 +424,52 @@ section.live { margin-inline: 40px; padding-bottom: 150px; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
   build();
   setInterval(beat, 1000);
+})();
+</script>
+<dialog class="cdlg" id="contact-dlg" aria-labelledby="contact-title">
+  <form action="https://api.web3forms.com/submit" method="POST">
+    <div class="cdlg-head">
+      <div><h2 id="contact-title">Get in touch</h2><p>I'll reply by email.</p></div>
+      <button type="button" class="cdlg-x" aria-label="Close">&times;</button>
+    </div>
+    <!-- Web3Forms public access key: it only lets this form send to the inbox it was created for -->
+    <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+    <input type="hidden" name="subject" value="New message from puriyamirza.com">
+    <input type="hidden" name="from_name" value="puriyamirza.com contact form">
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+    <label class="cap">Name<input type="text" name="name" required maxlength="100" autocomplete="name"></label>
+    <label class="cap">Email<input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+    <label class="cap">Message<textarea name="message" required maxlength="5000"></textarea></label>
+    <button type="submit" class="cdlg-send">Send</button>
+    <p class="cdlg-status" role="status" aria-live="polite"></p>
+  </form>
+</dialog>
+
+<script>
+// Contact pop-up. Without JS (or <dialog>), the links fall back to #contact / mailto.
+(() => {
+  const dlg = document.getElementById('contact-dlg');
+  if (!dlg || typeof dlg.showModal !== 'function') return;
+  const form = dlg.querySelector('form');
+  const btn = form.querySelector('.cdlg-send');
+  const status = dlg.querySelector('.cdlg-status');
+  document.querySelectorAll('[data-contact]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); status.textContent = ''; dlg.showModal();
+  }));
+  dlg.querySelector('.cdlg-x').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   // tap outside to close
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    btn.disabled = true; status.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.message || res.status);
+      form.reset(); status.textContent = 'Thanks, your message is on its way.';
+    } catch (err) {
+      status.textContent = 'Couldn’t send. Please email contact@puriyamirza.com instead.';
+    } finally { btn.disabled = false; }
+  });
 })();
 </script>
 <script>
