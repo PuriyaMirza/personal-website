@@ -197,11 +197,11 @@ section.live { margin-inline: 40px; padding-bottom: 150px; }
     </summary>
     <ol class="apps">
       <li><a href="https://sargasso-chi.vercel.app" target="_blank" rel="noopener"><span class="n cap">01</span><span class="name">Sargassum Map</span><span class="what">Where floating sargassum is across the Caribbean, from USF satellite data.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
-      <li><a href="https://weather-dashboard-one-neon.vercel.app" target="_blank" rel="noopener"><span class="n cap">02</span><span class="name">Custom Weather Dashboard</span><span class="what">Your weather, showing only the cards you care about.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
-      <li><a href="https://travel-translator-phi.vercel.app" target="_blank" rel="noopener"><span class="n cap">03</span><span class="name">Situational Travel Translator</span><span class="what">What a local would actually say, for the moment you’re in.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
-      <li><a href="https://nyc-bird-tracker.vercel.app" target="_blank" rel="noopener"><span class="n cap">04</span><span class="name">Central Park Birding</span><span class="what">What’s been seen in the park lately, field-guide pages and a log of your walks.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
-      <li><a href="https://flight-price-tracker-one.vercel.app" target="_blank" rel="noopener"><span class="n cap">05</span><span class="name">JFK Fares</span><span class="what">What people actually paid to fly out of JFK, from the DOT’s ticket survey.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
-      <!-- Hidden for now: <li><a href="https://amtrak-explorer.vercel.app" target="_blank" rel="noopener"><span class="n cap">06</span><span class="name">Amtrak Explorer</span><span class="what">Amtrak stations and routes, and schedule questions answered in plain English.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li> -->
+      <li><a href="https://amtrak-explorer.vercel.app" target="_blank" rel="noopener"><span class="n cap">02</span><span class="name">Amtrak Explorations</span><span class="what">Amtrak stations and routes, and schedule questions answered in plain English.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
+      <li><a href="https://weather-dashboard-one-neon.vercel.app" target="_blank" rel="noopener"><span class="n cap">03</span><span class="name">Custom Weather Dashboard</span><span class="what">Your weather, showing only the cards you care about.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
+      <li><a href="https://travel-translator-phi.vercel.app" target="_blank" rel="noopener"><span class="n cap">04</span><span class="name">Situational Travel Translator</span><span class="what">What a local would actually say, for the moment you’re in.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
+      <li><a href="https://nyc-bird-tracker.vercel.app" target="_blank" rel="noopener"><span class="n cap">05</span><span class="name">Central Park Birding</span><span class="what">What’s been seen in the park lately, field-guide pages and a log of your walks.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
+      <li><a href="https://flight-price-tracker-one.vercel.app" target="_blank" rel="noopener"><span class="n cap">06</span><span class="name">JFK Fares</span><span class="what">What people actually paid to fly out of JFK, from the DOT’s ticket survey.</span><span class="go">Open app<span class="sr"> (opens in a new tab)</span></span></a></li>
     </ol>
     </details>
   </section>
@@ -227,11 +227,28 @@ section.live { margin-inline: 40px; padding-bottom: 150px; }
             <div class="links"><a href="https://sargasso-chi.vercel.app" target="_blank" rel="noopener">Try the app</a><span>·</span><a href="/sargassum-map/system-diagram">System diagram</a></div>
           </div>
         </article>
+        <article class="entry amtrak">
+          <div class="shots">
+            <figure class="shot"><img src="/img/amtrak-1.webp" width="640" height="1225" loading="lazy" alt="Amtrak Explorations home screen: a dot map of the Northeast with station markers, New York Penn Station circled, and a search bar"></figure>
+            <figure class="shot"><img src="/img/amtrak-2.webp" width="640" height="1297" loading="lazy" alt="Amtrak Explorations route search from New York Penn Station to Washington: fastest and median times, trains that day, distance, first and last departures, and routes"></figure>
+          </div>
+          <div class="text">
+            <div class="meta"><span class="chip live">Live</span><span class="cap stack">Neon · Claude&nbsp;API · Amtrak&nbsp;GTFS</span></div>
+            <h3>Amtrak Explorations</h3>
+            <p class="lede">Browse Amtrak stations and routes, and ask schedule questions in plain English.</p>
+            <div class="pd">
+              <div><span class="hello">Problem</span><p>Train schedules are hard to search the way people actually plan a trip.</p></div>
+              <div><span class="hello">Decision</span><p>Claude answers through three fixed database queries, so it never writes its own SQL.</p></div>
+            </div>
+            <div class="built"><span class="hello">Built with</span><p class="cap">HTML/CSS/JS · MapLibre · Neon&nbsp;(Postgres) · SQL · Claude&nbsp;API · Vercel&nbsp;Functions · Amtrak&nbsp;GTFS · Claude&nbsp;Code</p></div>
+            <div class="links"><a href="https://amtrak-explorer.vercel.app" target="_blank" rel="noopener">Try the app</a><span>·</span><span class="soon">Case study soon</span></div>
+          </div>
+        </article>
     </section>
     <section class="topic" aria-labelledby="t-language">
       <div class="marker" aria-hidden="true"><span class="dot"></span><span class="cap tlabel">Language</span></div>
       <h2 class="ghost" id="t-language">Language</h2>
-        <article class="entry translator">
+        <article class="entry translator flip">
           <div class="shots">
             <figure class="shot"><img src="/img/translator-1.webp" width="640" height="1388" loading="lazy" alt="Dialog onboarding: choose where you are headed and what time of year"></figure>
             <figure class="shot"><img src="/img/translator-2.webp" width="640" height="1384" loading="lazy" alt="Dialog home screen: a daily phrase with pronunciation and a grid of travel situations"></figure>
@@ -252,7 +269,7 @@ section.live { margin-inline: 40px; padding-bottom: 150px; }
     <section class="topic" aria-labelledby="t-travel">
       <div class="marker" aria-hidden="true"><span class="dot"></span><span class="cap tlabel">Travel</span></div>
       <h2 class="ghost" id="t-travel">Travel</h2>
-        <article class="entry landing flip">
+        <article class="entry landing">
           <div class="shots">
             <figure class="shot"><img src="/img/landing-1.webp" width="640" height="1309" loading="lazy" alt="Landing Checklist start screen: enter a flight number to get a plan to the curb"></figure>
             <figure class="shot"><img src="/img/landing-2.webp" width="640" height="1309" loading="lazy" alt="Landing Checklist for flight BA178: arrival weather and the stages from taxi to transport"></figure>
@@ -269,22 +286,6 @@ section.live { margin-inline: 40px; padding-bottom: 150px; }
             <div class="links"><span class="soon">App opening soon</span><span>·</span><span class="soon">Case study soon</span></div>
           </div>
         </article>
-        <!-- Hidden for now: Amtrak Explorer
-        <article class="entry amtrak">
-          <div class="shots single"><figure class="shot photo"><img src="/img/scooter-road.jpg" loading="lazy" alt="View from a scooter's handlebars down a winding road through green hills"></figure></div>
-          <div class="text">
-            <div class="meta"><span class="chip live">Live</span><span class="cap stack">Neon · Claude&nbsp;API · Amtrak&nbsp;GTFS</span></div>
-            <h3>Amtrak Explorer</h3>
-            <p class="lede">Browse Amtrak stations and routes, and ask schedule questions in plain English.</p>
-            <div class="pd">
-              <div><span class="hello">Problem</span><p>Train schedules are hard to search the way people actually plan a trip.</p></div>
-              <div><span class="hello">Decision</span><p>Claude answers through three fixed database queries, so it never writes its own SQL.</p></div>
-            </div>
-            <div class="built"><span class="hello">Built with</span><p class="cap">HTML/CSS/JS · Neon&nbsp;(Postgres) · SQL · Claude&nbsp;API · Vercel&nbsp;Functions · Amtrak&nbsp;GTFS · Claude&nbsp;Code</p></div>
-            <div class="links"><a href="https://amtrak-explorer.vercel.app" target="_blank" rel="noopener">Try the app</a><span>·</span><span class="soon">Case study soon</span></div>
-          </div>
-        </article>
-        -->
     </section>
     <section class="topic" aria-labelledby="t-nature">
       <div class="marker" aria-hidden="true"><span class="dot"></span><span class="cap tlabel">Nature</span></div>
