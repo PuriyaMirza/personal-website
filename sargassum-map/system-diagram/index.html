@@ -102,8 +102,6 @@ p{margin:0}
 .lk3 i{font-style:normal;font-size:12px;color:var(--muted)}
 .f3{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:13px;color:var(--muted)}
 .lab3{position:relative;display:flex;align-items:center;gap:7px;margin:0;padding:2px 0;border:0;background:none;color:var(--text);font:inherit;text-align:left;white-space:nowrap;cursor:pointer;pointer-events:auto}
-.lw.r{margin-left:-15px}.lw.l{margin-left:15px}
-.lab3.l{flex-direction:row-reverse;text-align:right}
 .lab3.hid{display:none}
 .model.far .flab{display:none}
 .lab3.dim{opacity:.3}
@@ -624,7 +622,7 @@ function drawTex(t) {
 
 /* materials: one set per part, so a part can fade on its own */
 const FACE = { ft: 'top', fl: 'wash', fw: 'wash2', fs: 'solid', fr: 'hatch', plate: 'paper', glass: 'wash', swath: 'wash2', b0: 'b0', b1: 'b1', b2: 'b2', b3: 'b3', b4: 'b4', b5: 'b5' };
-const FKEYS = Object.keys(FACE), FOP = { plate: .82, glass: .6, swath: .4 }, OFF = { body: 3, map: 2, decal: 1 };
+const FKEYS = Object.keys(FACE), FOP = { plate: .82, glass: .6, swath: .4 }, OFF = { body: 3, decal2: 2, decal1: 1.5, decal: 1, map: .5 };
 const ALL = [];
 const reg = (m, ck, o = m.opacity, kd = '') => { m.userData = { ck, o, kd }; ALL.push(m); return m; };
 const G = new Map();
@@ -705,9 +703,20 @@ for (const [k, x, y, z, w, d, h] of S.pri) {
   fan(k, 'fl', 'body', [A2, B2, C2]); fan(k, 'fl', 'body', [A, B, C]);
   for (const [p, q] of [[A, B], [B, C], [C, A], [A2, B2], [B2, C2], [C2, A2], [A, A2], [B, B2], [C, C2]]) edge(k, 'e', p, q);
 }
-for (const [k, cls, f] of S.poly) {
+/* flat pieces lying on each other (phone body, screen, buttons) are drawn at one height: sink each a hair
+   below the pieces on top of it, or they flicker through each other as the view moves */
+const flats = S.poly.map(([k, cls, f]) => {
+  const c = i => f.filter((_, j) => j % 3 === i), z = c(2), o = { k, z: z[0], flat: z.every(v => v === z[0]) && cls.split(' ').some(t => FKEYS.includes(t)), under: 0 };
+  o.x0 = Math.min(...c(0)); o.x1 = Math.max(...c(0)); o.y0 = Math.min(...c(1)); o.y1 = Math.max(...c(1)); return o;
+});
+for (let i = flats.length - 1; i >= 0; i--) for (let j = i + 1; j < flats.length; j++) {
+  const a = flats[i], b = flats[j];
+  if (a.flat && b.flat && a.k === b.k && a.z === b.z && a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) a.under = Math.min(2, Math.max(a.under, b.under + 1));
+}
+for (const [pi, [k, cls, f]] of S.poly.entries()) {
   const tk = cls.split(' '), p = pts3(f), mk = tk.find(t => FKEYS.includes(t));
-  if (mk) fan(k, mk, 'decal', p, mk === 'swath');
+  const n = flats[pi].under;
+  if (mk) fan(k, mk, n ? 'decal' + n : 'decal', n ? p.map(([x, y, z]) => [x, y, z - .006 * n]) : p, mk === 'swath');
   if (tk.includes('ln')) ring(k, (tk.includes('gh') ? 'e2' : 'e') + (tk.includes('dash') ? 'D' : ''), p, true);
 }
 for (const [k, cls, f] of S.line) {
@@ -721,6 +730,7 @@ for (const g of G.values()) for (const b of g.buck.values()) {
   if (b.type === 'f') {
     if (b.uv.length) geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
     const m = new THREE.Mesh(geo, faceMat(g, b.mk, b.layer)); m.userData.g = g.k; g.o.add(m); g.pick.push(m);
+    if (g.k === 'S1') m.renderOrder = -1; /* the phone before the map on its screen */
   } else {
     const m = new THREE.LineSegments(geo, lineMat(g, b.mk)); if (b.mk.endsWith('D')) m.computeLineDistances(); g.o.add(m);
   }
@@ -771,7 +781,6 @@ function tube(V, r) {
   return mergeGeometries(parts);
 }
 const PTS = [], ptm = (m, base, min) => { PTS.push({ m, base, min }); return m; };
-const tipMat = ptm(reg(new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, map: dotTex, alphaTest: .3, color: PAL.ink, transparent: true, depthTest: false }), 'ink'), 5, 2.5);
 for (const f of S.flow) {
   const V = pts3(f.pts).map(p => T(...p)), o = new THREE.Group(), F = { f, o, V, mats: [], kind: f.kind };
   world.add(o); FL.push(F);
@@ -835,30 +844,42 @@ function packets(now, k) {
   }
 }
 
-/* callouts: HTML labels pinned in 3D, with a leader to the part */
-const LB = [];
-function label(k, a, tip, side, tier, parent) {
+/* labels sit right against their part: on the side given here, or the next free side */
+const LB = [], SIDE = { D3: 'l', D4: 'b', D5: 'l', D6: 'b', D8: 'l', P1: 'l', L: 'r', P4: 'r', 'P8-11': 'r', F: 'b', S5: 'b', S1: 'r', M1: 'r', M2: 'r', M3: 'r', M4: 'r' };
+const DIRS = { t: [0, 1], r: [1, 0], l: [-1, 0], b: [0, -1] };
+/* the outermost points of a part, enough to find its edge from any angle */
+function rim(k) {
+  const g = G.get(k), out = new Set(), P = [], v = new V3(), d = new V3();
+  if (!g) return [];
+  for (const m of g.pick) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) P.push(new V3().fromBufferAttribute(a, i)); }
+  for (let i = 0; i < 90 && P.length; i++) {
+    const y = 1 - 2 * (i + .5) / 90, q = Math.sqrt(1 - y * y), t = i * 2.39996; d.set(Math.cos(t) * q, y, Math.sin(t) * q);
+    let best = -Infinity; for (const p of P) { const e = p.dot(d); if (e > best) { best = e; v.copy(p); } }
+    out.add(v.toArray().join());
+  }
+  return [...out].map(t => new V3(...t.split(',').map(Number)));
+}
+function label(k, tip, tier, parent) {
+  const side = SIDE[k] || 't';
   const I = INFO[k] || { c: k, n: k, ln: [k] };
-  const el = D.createElement('button'); el.type = 'button'; el.className = 'lab3 ' + side + (tier === 2 ? ' t2' : ''); el.style.setProperty('--k', `var(--k${kindOf(k)})`);
+  const el = D.createElement('button'); el.type = 'button'; el.className = 'lab3' + (tier === 2 ? ' t2' : ''); el.style.setProperty('--k', `var(--k${kindOf(k)})`);
   el.dataset.m = k; if (I.hk && I.hk[0]) el.dataset.k = I.hk[0];
   const chip = D.createElement('b'); chip.className = 'chip' + (I.src ? ' src' : ''); chip.textContent = I.c;
   el.append(chip); el.setAttribute('aria-label', I.c + ', ' + I.n);
   el.addEventListener('click', e => { if (e.detail === 0) select(k, true); });
-  const wrap = D.createElement('div'); wrap.className = 'lw ' + side; wrap.append(el);
-  const obj = new CSS2DObject(wrap); obj.center.set(side === 'l' ? 1 : 0, .5); obj.position.copy(a); parent.add(obj);
-  const lm = reg(new THREE.LineBasicMaterial({ color: pal(kindOf(k), 'ink'), transparent: true, opacity: .85 }), 'ink', .85, kindOf(k));
-  const leader = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([a, tip]), lm); parent.add(leader);
-  const tp = new THREE.Points(new THREE.BufferGeometry().setFromPoints([tip]), tipMat); parent.add(tp);
-  LB.push({ k, el, obj, leader, tp, tier, side, a, w: 0, h: 0, dy: 0, dyNow: 0, moved: false });
+  const wrap = D.createElement('div'); wrap.append(el);
+  const obj = new CSS2DObject(wrap); obj.center.set(.5, .5); obj.position.copy(tip); parent.add(obj);
+  const own = k === 'S3' ? [] : rim(k); /* S3 labels the top of the stack, not a part of its own */
+  LB.push({ k, el, obj, tier, side, now: side, rim: own.length ? own : [tip.clone()], w: 0, h: 0 });
 }
-for (const L of S.labels) label(L.k, T(...L.a), T(...L.tip), L.side, 1, L.layer ? grp(L.layer).o : world);
+for (const L of S.labels) label(L.k, T(...L.tip), 1, L.layer ? grp(L.layer).o : world);
 const bbOf = k => { const b = new THREE.Box3(); const g = G.get(k); if (g) for (const m of g.pick) b.expandByObject(m); return b; };
 world.updateMatrixWorld(true);
 for (const k of [...Object.keys(PARENT).filter(c => !ST.keys.includes(c)), 'A2']) {
   const b = bbOf(k); if (b.isEmpty()) continue;
-  const c = b.getCenter(new V3()), tip = new V3(c.x, b.max.y, c.z), i = LB.length % 2;
+  const c = b.getCenter(new V3()), tip = new V3(c.x, b.max.y, c.z);
   const g = grp(k), off = g.o.position.y;
-  label(k, new V3(c.x, b.max.y + 2.4 + i * 1.6 - off, c.z), tip.setY(tip.y - off), 'r', 2, g.o);
+  label(k, tip.setY(tip.y - off), 2, g.o);
 }
 
 /* camera, controls and the fit-to-view used by every view change */
@@ -888,12 +909,15 @@ function fitFor(dir, pts, labs = [], maxS = 0) {
   const vx = (A + B) / 2 - (I.l - I.r) / 2 * wpp, vy = (C + E) / 2 - (I.b - I.t) / 2 * wpp;
   return { tgt: c.clone().addScaledVector(x, vx).addScaledVector(y, vy), dir: z, halfH: I.h * wpp / 2 };
 }
-const labBox = l => ({ p: l.obj.getWorldPosition(new V3()), x0: l.side === 'l' ? CHIPX - (l.w || 30) : -CHIPX, x1: l.side === 'l' ? CHIPX : (l.w || 30) - CHIPX, y0: -(l.h || 34) / 2, y1: (l.h || 34) / 2 });
+const gapOf = (l, s) => [DIRS[s][0] * ((l.w || 30) / 2 + 5), -DIRS[s][1] * ((l.h || 26) / 2 + 4)];
+const labBox = l => { const [x, y] = gapOf(l, l.now), w = (l.w || 30) / 2, h = (l.h || 26) / 2; return { p: l.obj.getWorldPosition(new V3()), x0: x - w, x1: x + w, y0: y - h, y1: y + h }; };
 const halfHOf = () => ortho ? cam.top / cam.zoom : cam.position.distanceTo(controls.target) * tanH / PKD;
+/* a near plane close to the camera wastes depth precision and makes surfaces flicker */
+function setNear() { const n = Math.max(.1, cam.position.distanceTo(controls.target) * .08); if (Math.abs(n - cam.near) > cam.near * .1) { cam.near = n; cam.updateProjectionMatrix(); } }
 function apply(tgt, dir, halfH) {
   const a = stage.clientWidth / Math.max(1, stage.clientHeight);
   if (ortho) { Object.assign(cam, { top: halfH, bottom: -halfH, left: -halfH * a, right: halfH * a, zoom: 1 }); cam.position.copy(tgt).addScaledVector(dir, FAR / 2); }
-  else { cam.aspect = a; cam.position.copy(tgt).addScaledVector(dir, halfH / tanH * PKD); }
+  else { cam.aspect = a; cam.position.copy(tgt).addScaledVector(dir, halfH / tanH * PKD); setNear(); }
   cam.lookAt(tgt); cam.updateProjectionMatrix(); controls.target.copy(tgt);
 }
 let held = false;
@@ -1024,8 +1048,7 @@ function shade() {
   for (const L of FL) { L.on = !sel || F.has(L.f.from) || F.has(L.f.to); for (const m of L.mats) m.opacity = m.userData.o * (L.on ? 1 : .12); if (L.labEl) L.labEl.classList.toggle('dim', !L.on); }
   for (const l of LB) {
     const lit = !sel || F.has(l.k) || (l.k === 'S3' && F.has('M4')), show = l.k === sel || l.k === hov || (!far && (l.tier === 1 || F.has(l.k)));
-    l.el.classList.toggle('dim', !lit && !N.has(l.k)); l.el.classList.toggle('on', l.k === sel); l.el.classList.toggle('show', show); l.el.classList.toggle('hid', !show);
-    l.leader.visible = l.tp.visible = labelsOn && show && (namesOn || l.k === sel); l.leader.material.opacity = lit ? .85 : .2;
+    l.el.classList.toggle('dim', !lit && !N.has(l.k)); l.el.classList.toggle('on', l.k === sel); l.el.classList.toggle('show', show); l.el.classList.toggle('hid', !show || !(namesOn || l.k === sel));
   }
 }
 const KINDNAME = { D: 'Data source', A: 'Automation', L: 'Libraries', P: 'Pipeline module', F: 'Served files', S: 'Site', M: 'Map layer' };
@@ -1113,7 +1136,7 @@ btn('turn').addEventListener('click', () => { turn = !turn; press(btn('turn'), t
 btn('in').addEventListener('click', () => zoomBy(1.4));
 btn('out').addEventListener('click', () => zoomBy(1 / 1.4));
 btn('spin').addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; press(btn('spin'), controls.autoRotate); });
-/* Labels toggle hides only the names; the code chips (D1, P3…) and their leaders stay */
+/* Labels toggle: hides the codes and the route captions; a selected part keeps its code */
 function setLabels(on) { namesOn = on; press(btn('labels'), on); root.classList.toggle('nolab', !on); shade(); remeasure(); }
 btn('labels').addEventListener('click', () => setLabels(!namesOn));
 btn('ex').addEventListener('input', e => { ex = +e.target.value; applyEx(); modelPts = null; });
@@ -1214,7 +1237,6 @@ function silhouettes() {
 /* labels: shorter when the model is drawn small, and nudged up or down so no two overlap */
 /* far out: colour only; closer: the codes (D1, P3). Full names are in the card. */
 let measureQ = true, far = false, fitS = 0;
-const CHIPX = 15;
 function remeasure() { measureQ = true; }
 const pv = new V3(), PAD = 3;
 function scaleNow() { const hh = ortho ? cam.top / cam.zoom : cam.position.distanceTo(controls.target) * tanH; return stage.clientHeight / (2 * hh) * SVGU; }
@@ -1231,11 +1253,23 @@ function declutter() {
   const items = [];
   const at = (o, out) => { o.getWorldPosition(pv).project(cam); if (pv.z < -1 || pv.z > 1 || Math.abs(pv.x) > 1.3 || Math.abs(pv.y) > 1.3) return false; out[0] = (pv.x + 1) / 2 * W; out[1] = (1 - pv.y) / 2 * H; return true; };
   const p = [0, 0];
-  for (const l of LB) {
-    l.dy = 0;
-    if (!labelsOn || !l.obj.visible || !l.el.classList.contains('show') || !at(l.obj, p)) continue;
+  const placed = [], hit = (x, y, w, h) => placed.some(q => Math.min(x + w, q.x + q.w) - Math.max(x, q.x) + PAD > 0 && Math.min(y + h, q.y + q.h) - Math.max(y, q.y) + PAD > 0);
+  const pri = l => l.k === sel ? 0 : l.k === hov ? 1 : l.tier === 1 ? 2 : 3;
+  const e = cam.matrixWorld.elements, lx = new V3(e[0], e[1], e[2]), ly = new V3(e[4], e[5], e[6]);
+  for (const l of [...LB].sort((a, b) => pri(a) - pri(b))) {
+    if (!labelsOn || !l.obj.visible || l.el.classList.contains('hid')) continue;
     if (mq || !l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; if (!l.w) continue; }
-    items.push({ l, x: l.side === 'l' ? p[0] - l.w + CHIPX : p[0] - CHIPX, y: p[1] - l.h / 2, w: l.w, h: l.h, pr: l.k === sel ? 0 : l.k === hov ? 1 : l.tier === 1 ? 2 : 3 });
+    let first = null;
+    for (const s of new Set([l.side, 'r', 't', 'l', 'b'])) {
+      const [dx, dy] = DIRS[s]; let best = -Infinity, v = null;
+      for (const q of l.rim) { const m = dx ? dx * q.dot(lx) : dy * q.dot(ly); if (m > best + 1e-4) { best = m; v = q; } }
+      l.obj.position.copy(v); if (!at(l.obj, p)) { if (s === l.side) break; continue; } /* its spot is off screen: so is the label */
+      const [gx, gy] = gapOf(l, s), c = { s, v, gx, gy, x: p[0] + gx - l.w / 2, y: p[1] + gy - l.h / 2, w: l.w, h: l.h };
+      first ||= c; if (!hit(c.x, c.y, c.w, c.h)) { first = c; break; }
+    }
+    if (!first) continue;
+    l.now = first.s; l.obj.position.copy(first.v); placed.push(first);
+    const tf = `translate(${first.gx.toFixed(1)}px,${first.gy.toFixed(1)}px)`; if (tf !== l.tf) l.el.style.transform = l.tf = tf;
   }
   for (const F of FL) {
     F.dy = 0; F.crowd = false;
@@ -1244,9 +1278,8 @@ function declutter() {
     items.push({ F, x: p[0] - F.lw / 2, y: p[1] - 1.25 * F.lh, w: F.lw, h: F.lh, pr: 4 });
   }
   items.sort((a, b) => a.pr - b.pr);
-  const placed = [];
   for (const it of items) {
-    const st = it.h / 2 + 2, ms = it.F ? [0, -1, 1] : [0, 1, -1, 2, -2, 3, -3, 4, -4];
+    const st = it.h / 2 + 2, ms = [0, -1, 1];
     let best = 0, cost0 = Infinity;
     for (const m of ms) {
       const y = it.y + m * st; let c = Math.max(0, 4 - y) + Math.max(0, y + it.h - H + 4); c *= it.w;
@@ -1254,17 +1287,10 @@ function declutter() {
       if (c < cost0 - 1) { cost0 = c; best = m; if (!c) break; }
     }
     const dy = best * st;
-    if (it.F) { it.F.crowd = cost0 > 0; if (it.F.crowd) continue; it.F.dy = dy; } else it.l.dy = dy;
+    it.F.crowd = cost0 > 0; if (it.F.crowd) continue; it.F.dy = dy;
     placed.push({ x: it.x, y: it.y + dy, w: it.w, h: it.h });
   }
   const ease = v => reduce || tween ? 1 : .3;
-  for (const l of LB) {
-    const t = Math.abs(l.dy - l.dyNow) < .3 ? l.dy : l.dyNow + (l.dy - l.dyNow) * ease();
-    if (t !== l.dyNow) { l.dyNow = t; l.el.style.transform = t ? `translateY(${t.toFixed(1)}px)` : ''; }
-    const ap = l.leader.geometry.attributes.position;
-    if (l.dyNow) { l.obj.getWorldPosition(pv).project(cam); pv.y -= 2 * l.dyNow / H; pv.unproject(cam); l.leader.parent.worldToLocal(pv); ap.setXYZ(0, pv.x, pv.y, pv.z); ap.needsUpdate = true; l.moved = true; }
-    else if (l.moved) { ap.setXYZ(0, l.a.x, l.a.y, l.a.z); ap.needsUpdate = true; l.moved = false; }
-  }
   for (const F of FL) {
     if (!F.labEl) continue;
     F.labEl.classList.toggle('crowd', F.crowd);
@@ -1275,6 +1301,7 @@ function declutter() {
 function frame(now) {
   if (tween) stepTween(now); else controls.update();
   if (!tween) { keepInView(); if (moved && !controls.autoRotate) rescue(now); }
+  if (!ortho) setNear();
   silhouettes(); packets(now, Math.min(1.25, Math.max(.4, scaleNow() / .75))); declutter();
   renderer.render(scene, cam); labelR.render(scene, cam);
 }
