@@ -104,19 +104,13 @@ p{margin:0}
 .lab3{position:relative;display:flex;align-items:center;gap:7px;margin:0;padding:2px 0;border:0;background:none;color:var(--text);font:inherit;text-align:left;white-space:nowrap;cursor:pointer;pointer-events:auto}
 .lw.r{margin-left:-15px}.lw.l{margin-left:15px}
 .lab3.l{flex-direction:row-reverse;text-align:right}
-.lab3 span{display:block;line-height:1.2;text-shadow:0 0 2px var(--paper),0 0 4px var(--paper),0 0 7px var(--paper)}
-.lab3 span b{display:block;font-size:13px;font-weight:600}
-.lab3 small{display:block;font-size:12px;color:var(--muted)}
 .lab3.hid{display:none}
-.model.tiny .lab3 span,.model.tiny .flab{display:none}.model.tiny .lab3.on span,.model.tiny .lab3:hover span,.model.tiny .lab3:focus-visible span{display:block}
-.model.compact .lab3 small{display:none}.model.compact .lab3.on small,.model.compact .lab3:hover small,.model.compact .lab3:focus-visible small{display:block}
-.model.nocode .lab3:not(.on) .chip{display:none}.model.nocode .lw.r{margin-left:4px}.model.nocode .lw.l{margin-left:-4px}
-.flab.crowd{visibility:hidden}
+.model.far .flab{display:none}
 .lab3.dim{opacity:.3}
 @media (pointer:coarse){.lab3::before{content:"";position:absolute;inset:-9px -6px}}
 .lab3.on .chip,.lab3:hover .chip,.lab3.hi .chip{box-shadow:0 0 0 3px var(--wash2)}
 .lab3:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.model.nolab .lab3 span,.model.nolab .flab{display:none!important}
+.model.nolab .lab3:not(.on),.model.nolab .flab{display:none!important}
 .flab{display:block;font-size:12px;font-style:italic;color:var(--muted);white-space:nowrap;pointer-events:none;text-shadow:0 0 2px var(--paper),0 0 4px var(--paper),0 0 7px var(--paper)}
 .flab.dim{opacity:.25}
 .model.expanded{position:fixed;inset:0;z-index:20;margin:0;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--paper);display:flex;flex-direction:column}
@@ -848,9 +842,7 @@ function label(k, a, tip, side, tier, parent) {
   const el = D.createElement('button'); el.type = 'button'; el.className = 'lab3 ' + side + (tier === 2 ? ' t2' : ''); el.style.setProperty('--k', `var(--k${kindOf(k)})`);
   el.dataset.m = k; if (I.hk && I.hk[0]) el.dataset.k = I.hk[0];
   const chip = D.createElement('b'); chip.className = 'chip' + (I.src ? ' src' : ''); chip.textContent = I.c;
-  const sp = D.createElement('span'), nb = D.createElement('b'); nb.textContent = I.ln[0]; sp.append(nb);
-  if (I.ln[1]) { const sm = D.createElement('small'); sm.textContent = I.ln[1]; sp.append(sm); }
-  el.append(chip, sp); el.setAttribute('aria-label', I.c + ', ' + I.n);
+  el.append(chip); el.setAttribute('aria-label', I.c + ', ' + I.n);
   el.addEventListener('click', e => { if (e.detail === 0) select(k, true); });
   const wrap = D.createElement('div'); wrap.className = 'lw ' + side; wrap.append(el);
   const obj = new CSS2DObject(wrap); obj.center.set(side === 'l' ? 1 : 0, .5); obj.position.copy(a); parent.add(obj);
@@ -896,7 +888,7 @@ function fitFor(dir, pts, labs = [], maxS = 0) {
   const vx = (A + B) / 2 - (I.l - I.r) / 2 * wpp, vy = (C + E) / 2 - (I.b - I.t) / 2 * wpp;
   return { tgt: c.clone().addScaledVector(x, vx).addScaledVector(y, vy), dir: z, halfH: I.h * wpp / 2 };
 }
-const labBox = l => ({ p: l.obj.getWorldPosition(new V3()), x0: l.side === 'l' ? chipX() - (l.w || 170) : -chipX(), x1: l.side === 'l' ? chipX() : (l.w || 170) - chipX(), y0: -(l.h || 34) / 2, y1: (l.h || 34) / 2 });
+const labBox = l => ({ p: l.obj.getWorldPosition(new V3()), x0: l.side === 'l' ? CHIPX - (l.w || 30) : -CHIPX, x1: l.side === 'l' ? CHIPX : (l.w || 30) - CHIPX, y0: -(l.h || 34) / 2, y1: (l.h || 34) / 2 });
 const halfHOf = () => ortho ? cam.top / cam.zoom : cam.position.distanceTo(controls.target) * tanH / PKD;
 function apply(tgt, dir, halfH) {
   const a = stage.clientWidth / Math.max(1, stage.clientHeight);
@@ -910,7 +902,7 @@ function makeCam(tgt, dir, halfH) {
   cam = ortho ? new THREE.OrthographicCamera(-a, a, 1, -1, .1, FAR * 2) : new THREE.PerspectiveCamera(FOV, a, .1, FAR * 2);
   if (controls) controls.dispose();
   controls = new OrbitControls(cam, stage);
-  Object.assign(controls, { enableDamping: true, dampingFactor: .09, screenSpacePanning: true, autoRotate: spin, autoRotateSpeed: .8, minZoom: .25, maxZoom: 16, minDistance: 4, maxDistance: 800, maxPolarAngle: 1.48, zoomSpeed: 1.1, zoomToCursor: true });
+  Object.assign(controls, { enableDamping: true, dampingFactor: .3, screenSpacePanning: true, autoRotate: spin, autoRotateSpeed: .8, minZoom: .25, maxZoom: 16, minDistance: 4, maxDistance: 800, maxPolarAngle: 1.48, rotateSpeed: .5 });
   setDrag();
   held = false;
   controls.addEventListener('start', () => { moved = held = true; hideHint(); });
@@ -979,7 +971,7 @@ function rescue(now) {
   if (at !== last || held) { last = at; still = now; return; }
   if (still < 0 || now - still < 350) return;
   still = -1;
-  const W = stage.clientWidth, H = stage.clientHeight, mx = W * .12, my = H * .12;
+  const W = stage.clientWidth, H = stage.clientHeight, mx = W * .05, my = H * .05;
   let best = Infinity, bx = 0, by = 0;
   const near = (l, r, t, b) => {
     const dx = r < mx ? r - mx : l > W - mx ? l - W + mx : 0, dy = b < my ? b - my : t > H - my ? t - H + my : 0, d = Math.hypot(dx, dy);
@@ -1002,10 +994,17 @@ function rescue(now) {
   fly({ tgt, dir: curDir(), halfH: halfHOf() });
 }
 function stopTween() { if (tween) { tween = null; controls.enabled = true; } }
+const clampH = h => { const k = SVGU * stage.clientHeight / 2; return Math.min(k / Math.min(.1, fitS * .6), Math.max(k / 6, h)); };
+/* zoom by f, keeping the point under the pointer where it is */
+function zoomAt(f, x, y) {
+  const r = stage.getBoundingClientRect(), h0 = halfHOf(), h = clampH(h0 / f), g = h0 / h - 1;
+  apply(controls.target.clone(), curDir(), h); cam.updateMatrixWorld();
+  slide((x - r.left - r.width / 2) * g, (y - r.top - r.height / 2) * g);
+}
 function zoomBy(f) {
   if (tween) apply(tween.F.tgt, tween.F.dir, tween.F.halfH);
   stopTween(); moved = true; hideHint();
-  const k = SVGU * stage.clientHeight / 2, h = Math.min(k / Math.min(.1, fitS * .6), Math.max(k / 6, halfHOf() / f));
+  const h = clampH(halfHOf() / f);
   fly({ tgt: controls.target.clone(), dir: curDir(), halfH: h });
 }
 function setDrag() {
@@ -1015,7 +1014,7 @@ function setDrag() {
 }
 
 /* selection: fade the rest, open the card, fly to the part */
-let sel = null, hov = null;
+let sel = null, hov = null, namesOn = true;
 const fam = k => { const s = new Set(); if (!k) return s; s.add(k); const p = PARENT[k]; if (p) { s.add(p); (CHILD[p] || []).forEach(c => s.add(c)); } (CHILD[k] || []).forEach(c => s.add(c)); return s; };
 const near = k => { const s = new Set(); for (const [a, b] of LINKS) { if (a === k) s.add(b); if (b === k) s.add(a); } return s; };
 function shade() {
@@ -1024,9 +1023,9 @@ function shade() {
   riserMat.opacity = !sel || F.has('S3') ? 1 : .14;
   for (const L of FL) { L.on = !sel || F.has(L.f.from) || F.has(L.f.to); for (const m of L.mats) m.opacity = m.userData.o * (L.on ? 1 : .12); if (L.labEl) L.labEl.classList.toggle('dim', !L.on); }
   for (const l of LB) {
-    const lit = !sel || F.has(l.k) || (l.k === 'S3' && F.has('M4')), show = l.k === sel || l.k === hov || (!tiny && (l.tier === 1 || F.has(l.k)));
+    const lit = !sel || F.has(l.k) || (l.k === 'S3' && F.has('M4')), show = l.k === sel || l.k === hov || (!far && (l.tier === 1 || F.has(l.k)));
     l.el.classList.toggle('dim', !lit && !N.has(l.k)); l.el.classList.toggle('on', l.k === sel); l.el.classList.toggle('show', show); l.el.classList.toggle('hid', !show);
-    l.leader.visible = l.tp.visible = labelsOn && show; l.leader.material.opacity = lit ? .85 : .2;
+    l.leader.visible = l.tp.visible = labelsOn && show && (namesOn || l.k === sel); l.leader.material.opacity = lit ? .85 : .2;
   }
 }
 const KINDNAME = { D: 'Data source', A: 'Automation', L: 'Libraries', P: 'Pipeline module', F: 'Served files', S: 'Site', M: 'Map layer' };
@@ -1111,11 +1110,10 @@ btn('top').addEventListener('click', () => { select(null); overview(false, TOP);
 function togglePersp() { const t = controls.target.clone(), d = curDir(), h = halfHOf(); ortho = !ortho; press(btn('persp'), !ortho); makeCam(t, d, h); }
 btn('persp').addEventListener('click', togglePersp);
 btn('turn').addEventListener('click', () => { turn = !turn; press(btn('turn'), turn); setDrag(); });
-btn('in').addEventListener('click', () => zoomBy(1.7));
-btn('out').addEventListener('click', () => zoomBy(1 / 1.7));
+btn('in').addEventListener('click', () => zoomBy(1.4));
+btn('out').addEventListener('click', () => zoomBy(1 / 1.4));
 btn('spin').addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; press(btn('spin'), controls.autoRotate); });
 /* Labels toggle hides only the names; the code chips (D1, P3…) and their leaders stay */
-let namesOn = true;
 function setLabels(on) { namesOn = on; press(btn('labels'), on); root.classList.toggle('nolab', !on); shade(); remeasure(); }
 btn('labels').addEventListener('click', () => setLabels(!namesOn));
 btn('ex').addEventListener('input', e => { ex = +e.target.value; applyEx(); modelPts = null; });
@@ -1138,7 +1136,7 @@ root.addEventListener('keydown', e => {
   const k = e.key, mv = e.shiftKey && { ArrowLeft: [-80, 0], ArrowRight: [80, 0], ArrowUp: [0, -80], ArrowDown: [0, 80] }[k];
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (mv) { stopTween(); moved = true; slide(...mv); e.preventDefault(); return; }
-  if (k === '+' || k === '=' || k === '-') { zoomBy(k === '-' ? 1 / 1.7 : 1.7); e.preventDefault(); return; }
+  if (k === '+' || k === '=' || k === '-') { zoomBy(k === '-' ? 1 / 1.4 : 1.4); e.preventDefault(); return; }
   if (k === 'ArrowRight') step(1); else if (k === 'ArrowLeft') step(-1);
   else if (k === 'Escape') { if (sel) select(null); else if (full) setFull(false); else return; }
   else if (k === '0') { select(null); overview(); } else if (k === '7') { select(null); overview(false, TOP); } else if (k === '5') togglePersp();
@@ -1148,6 +1146,7 @@ root.addEventListener('keydown', e => {
 /* scrolling over the model moves the model, like any scroll box: a scroll that starts on the page
    stays with the page, and one that starts at the model's edge (or when it all fits) scrolls the page.
    Ctrl or Cmd + scroll, or a trackpad pinch, zooms at the pointer. */
+const CALM = .6;
 let wheelAt = -1e9, wheelOwner = null, hintT = 0;
 addEventListener('wheel', e => {
   const now = performance.now();
@@ -1155,9 +1154,13 @@ addEventListener('wheel', e => {
   wheelAt = now; if (!wheelOwner && !stage.contains(e.target)) wheelOwner = 'page';
 }, { capture: true, passive: true });
 stage.addEventListener('wheel', e => {
-  if (e.ctrlKey || e.metaKey) { stopTween(); wheelOwner = 'map'; return; }
   e.stopImmediatePropagation(); /* else OrbitControls would zoom */
-  const u = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1, [dx, dy] = room(e.deltaX * u, e.deltaY * u);
+  const u = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1;
+  if (e.ctrlKey || e.metaKey) { /* a wheel notch is about 12%; a trackpad pinch sends many small steps */
+    e.preventDefault(); stopTween(); wheelOwner = 'map'; moved = true; hideHint();
+    zoomAt(Math.exp(-Math.max(-30, Math.min(30, e.deltaY * u)) * (Math.abs(e.deltaY * u) < 30 ? .008 : .004)), e.clientX, e.clientY); return;
+  }
+  const [dx, dy] = room(e.deltaX * u * CALM, e.deltaY * u * CALM);
   if (!wheelOwner) {
     wheelOwner = full || Math.abs(dx) + Math.abs(dy) > 1 ? 'map' : 'page';
     if (wheelOwner === 'page') { hint.textContent = HINT.wheel; hint.classList.add('show'); clearTimeout(hintT); hintT = setTimeout(hideHint, 1600); }
@@ -1165,6 +1168,19 @@ stage.addEventListener('wheel', e => {
   if (wheelOwner !== 'map') return;
   e.preventDefault(); stopTween(); moved = true; hideHint(); slide(dx, dy);
 }, { capture: true, passive: false });
+/* pinch: the point between the fingers stays between them. OrbitControls' own pinch mixes page and
+   screen positions, so on a scrolled page it zooms toward a spot far from the fingers. */
+const tips = new Map();
+const pinchNow = () => { const [a, b] = [...tips.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])) }; };
+stage.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') tips.set(e.pointerId, [e.clientX, e.clientY]); }, true);
+stage.addEventListener('pointermove', e => {
+  if (!tips.has(e.pointerId)) return;
+  if (tips.size < 2) { tips.set(e.pointerId, [e.clientX, e.clientY]); return; }
+  const a = pinchNow(); tips.set(e.pointerId, [e.clientX, e.clientY]); const b = pinchNow();
+  e.stopImmediatePropagation(); if (tips.size > 2) return;
+  stopTween(); moved = true; slide(a.x - b.x, a.y - b.y); zoomAt(b.d / a.d, b.x, b.y);
+}, true);
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => tips.delete(e.pointerId), true);
 const touch = matchMedia('(pointer: coarse)').matches;
 const HINT = { start: touch ? 'Drag to move, pinch to zoom, tap a part' : 'Drag to move, right-drag to turn, Ctrl or ⌘ + scroll to zoom', wheel: 'Zoom in with Ctrl or ⌘ + scroll, then scroll to move around' };
 hint.textContent = HINT.start; hint.classList.add('show');
@@ -1196,20 +1212,17 @@ function silhouettes() {
   }
 }
 /* labels: shorter when the model is drawn small, and nudged up or down so no two overlap */
-/* far out: colour only; closer: names; closer still: the codes (D1, P3) too */
-let measureQ = true, compact = false, tiny = false, codes = true, fitS = 0;
-const chipX = () => codes ? 15 : -4;
+/* far out: colour only; closer: the codes (D1, P3). Full names are in the card. */
+let measureQ = true, far = false, fitS = 0;
+const CHIPX = 15;
 function remeasure() { measureQ = true; }
 const pv = new V3(), PAD = 3;
 function scaleNow() { const hh = ortho ? cam.top / cam.zoom : cam.position.distanceTo(controls.target) * tanH; return stage.clientHeight / (2 * hh) * SVGU; }
 function level(s) {
-  let ch = false;
-  if (compact ? s > .72 : s < .66) { compact = !compact; root.classList.toggle('compact', compact); ch = true; }
-  if (tiny ? s > .4 : s < .36) { tiny = !tiny; root.classList.toggle('tiny', tiny); ch = true; shade(); }
-  const cs = Math.max(.8, fitS * 1.35);
-  if (codes ? s < cs * .95 : s > cs) { codes = !codes; root.classList.toggle('nocode', !codes); ch = true; }
-  if (ch) measureQ = true;
-  return ch;
+  const cs = Math.max(.45, fitS * 1.3);
+  if (far ? s <= cs : s >= cs * .95) return false;
+  far = !far; root.classList.toggle('far', far); shade(); measureQ = true;
+  return true;
 }
 function declutter() {
   const W = stage.clientWidth, H = stage.clientHeight;
@@ -1222,7 +1235,7 @@ function declutter() {
     l.dy = 0;
     if (!labelsOn || !l.obj.visible || !l.el.classList.contains('show') || !at(l.obj, p)) continue;
     if (mq || !l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; if (!l.w) continue; }
-    items.push({ l, x: l.side === 'l' ? p[0] - l.w + chipX() : p[0] - chipX(), y: p[1] - l.h / 2, w: l.w, h: l.h, pr: l.k === sel ? 0 : l.k === hov ? 1 : l.tier === 1 ? 2 : 3 });
+    items.push({ l, x: l.side === 'l' ? p[0] - l.w + CHIPX : p[0] - CHIPX, y: p[1] - l.h / 2, w: l.w, h: l.h, pr: l.k === sel ? 0 : l.k === hov ? 1 : l.tier === 1 ? 2 : 3 });
   }
   for (const F of FL) {
     F.dy = 0; F.crowd = false;
@@ -1274,7 +1287,7 @@ resize(); select(null); overview(true);
 root.classList.remove('failed'); root.classList.add('live');
 labelR.render(scene, cam); for (const l of LB) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; } overview(true); run(true);
 if (D.fonts && D.fonts.ready) D.fonts.ready.then(() => { for (const l of LB) { l.w = l.el.offsetWidth || l.w; l.h = l.el.offsetHeight || l.h; } remeasure(); if (!moved && !sel) overview(true); });
-window.__model = { renderer, scene, select, overview, step, G, FL, LB, scaleNow, get compact() { return compact; }, get tiny() { return tiny; }, get cam() { return cam; }, get controls() { return controls; } };
+window.__model = { renderer, scene, select, overview, step, G, FL, LB, scaleNow, get far() { return far; }, get cam() { return cam; }, get controls() { return controls; } };
 } catch (err) {
   console.error(err); root.classList.add('failed');
 }
