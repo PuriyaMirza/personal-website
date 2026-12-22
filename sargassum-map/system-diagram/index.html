@@ -31,13 +31,20 @@ h3{font-size:18px;font-weight:650}
 p{margin:0}
 .head{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,3.2vw,52px);align-items:start}
 .title{text-align:center}
-.sub{margin-top:10px;font-size:17px;color:var(--muted)}
-.no{display:inline-block;margin-top:12px;border:1.4px solid var(--ink);padding:1px 9px;font:600 15px/1.4 Archivo,sans-serif;font-stretch:78%;color:var(--ink)}
-.lede{margin:14px auto 0;max-width:34em;font-size:16px;text-align:left}
-.thumb{display:block;width:100%;max-width:420px;margin:18px auto 0;height:auto}
+.subrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin-top:10px}
+.sub{font-size:17px;color:var(--muted)}
+.no{flex:none;order:-1;border:1.4px solid var(--ink);padding:1px 9px;font:600 15px/1.4 Archivo,sans-serif;font-stretch:78%;color:var(--ink)}
+.lede{margin:14px auto 0;max-width:990px;font-size:16px;text-align:center}
+.thumb{display:block;width:100%;margin:18px auto 0;height:auto}
+.thumb .grid{fill:none;stroke:var(--ink);stroke-opacity:.1;stroke-width:1}
+.thumb .soft{fill-opacity:.3}
+.thumb.desk{border:1px solid var(--ink)}
+.thumb.desk .tt{font-size:.61px;stroke:var(--paper);stroke-width:.2px;stroke-linejoin:round;paint-order:stroke}
+.thumb.desk .tn{font-size:.76px;stroke-width:.3px}
 .thumb.wide{display:none}
-.thumbcap{font-size:13px;color:var(--muted);max-width:420px;margin:6px auto 0;text-align:left}
-.notes ol{margin:0;padding:0;list-style:none;counter-reset:n}
+.thumbcap{font-size:13px;color:var(--muted);margin:6px 0 0;text-align:left}
+.thumbcap .capwide{display:none}
+.notes ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 32px;margin:0;padding:0;list-style:none;counter-reset:n}
 .notes li{counter-increment:n;display:grid;grid-template-columns:28px minmax(0,1fr);font-size:14.5px;margin-bottom:10px}
 .notes li::before{content:"(" counter(n) ")";color:var(--ink);font-weight:600;font-stretch:78%}
 .notes b{font-weight:650}
@@ -193,7 +200,6 @@ section{margin-top:clamp(40px,5vw,64px)}
 .lsw input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .index h4{margin:22px 0 10px;font-size:16px;font-weight:650;font-stretch:78%;line-height:1.05}
 .index .key3{margin-top:14px}
-.head .notes{width:100%;max-width:640px;margin-inline:auto}
 .keys{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(28px,4vw,64px);margin-top:20px;align-items:start}
 @media (prefers-reduced-motion:reduce){.acc>summary::after,.lsw input::before{transition:none}}
 @media (max-width:640px){.keys{grid-template-columns:minmax(0,1fr)}}
@@ -252,8 +258,10 @@ polyline.ln{fill:none}
 /* a phone on its side: leave some page to scroll by */
 @media (pointer:coarse) and (max-height:520px){.view{height:72svh;min-height:0}}
 @media (max-width:1100px){.seq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.step{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}.step svg{height:90px}.step p{margin:0}}
-@media (max-width:1000px){.head{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.head .title{grid-column:1/-1;order:-1}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.duo{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:640px){.view{height:min(68svh,max(440px,125vw));min-height:420px}.tsep{display:none}.sheet{padding-inline:max(16px,3vw)}.thumb{display:none}.thumb.wide{display:block;width:100vw;max-width:none;margin:18px 0 0 calc(50% - 50vw);border-block:1px solid var(--ink)}.compact:not(.failed) .jour{display:none}.compact.live .jpill{display:block}.compact .lsw{display:flex}.compact .index{display:block}.compact .tools,.compact+.keys{display:none}.compact:is(.expanded,:fullscreen) .tools{display:flex}.compact:is(.expanded,:fullscreen) :is(.lsw,.index),.model.failed .lsw{display:none}.head{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}.seq{grid-template-columns:minmax(0,1fr)}.block{grid-template-columns:minmax(0,1fr)}.block .c,.block .r{text-align:left}.title{text-align:left}}
+@media (max-width:1100px){.thumb.desk .tt{font-size:.8px}.thumb.desk .tn{font-size:1px}}
+@media (max-width:820px){.thumb.desk .tt{font-size:1.1px;stroke-width:.3px}.thumb.desk .tn{font-size:1.35px;stroke-width:.4px}}
+@media (max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.duo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.view{height:min(68svh,max(440px,125vw));min-height:420px}.tsep{display:none}.sheet{padding-inline:max(16px,3vw)}.subrow{flex-direction:column;align-items:flex-start;gap:12px}.no{order:0}.lede{text-align:left}.thumb{display:none}.thumbcap .capdesk{display:none}.thumbcap .capwide{display:inline}.thumb.wide{display:block;width:100vw;max-width:none;margin:18px 0 0 calc(50% - 50vw);border-block:1px solid var(--ink)}.compact:not(.failed) .jour{display:none}.compact.live .jpill{display:block}.compact .lsw{display:flex}.compact .index{display:block}.compact .tools,.compact+.keys{display:none}.compact:is(.expanded,:fullscreen) .tools{display:flex}.compact:is(.expanded,:fullscreen) :is(.lsw,.index),.model.failed .lsw{display:none}.cards{grid-template-columns:minmax(0,1fr)}.seq{grid-template-columns:minmax(0,1fr)}.block{grid-template-columns:minmax(0,1fr)}.block .c,.block .r{text-align:left}.title{text-align:left}}
 @media print{.jour .seq{display:grid}.jgo,.jpath,.compact.live .jpill{display:none}.compact:not(.failed) .jour{display:block}.view{height:auto;border:0}.zoom3,.stage,.tools,.flt,.lsw,.hint3,.card3,.load3{display:none}.flat{position:static;display:block;opacity:1;padding:0}}
 </style>
 </head>
@@ -276,16 +284,16 @@ polyline.ln{fill:none}
 <header class="head">
 <div class="title">
 <h1>System Diagram</h1>
-<p class="sub">The Sargassum Map: From Satellite to Your Browser</p>
-<span class="no">sg.01</span>
+<div class="subrow"><p class="sub">The Sargassum Map: From Satellite to Your Browser</p>
+<span class="no">sg.01</span></div>
 <p class="lede">The Sargassum Map gives you a quick look at where satellites pick up signs of floating sargassum in the Caribbean, the Gulf of Mexico and the western Atlantic. Twice a day, it checks NOAA for new 7-day satellite data, turns it into small images and updates the site. The 3D model below shows how it all fits together. Tap any part to see what it does and what it connects to.</p>
-<svg class="thumb" viewBox="-7 -1.5 68.5 43.5" role="img" aria-label="Coverage map: 0 to 38°N, 98 to 38°W, with the strongest signal in the newest 7-day frame and five coastal cities">
-<rect class="sea" x="0" y="0" width="60" height="38"/><g clip-path="url(#w-all)"><use href="#land"/><use href="#coast"/><use href="#afai"/><use href="#cities"/></g>
-<rect class="frame" x="0" y="0" width="60" height="38" vector-effect="non-scaling-stroke"/><line class="tick" x1="8" y1="38" x2="8" y2="38.9"/><text class="tt" x="8" y="40.6" text-anchor="middle">90°W</text><line class="tick" x1="18" y1="38" x2="18" y2="38.9"/><text class="tt" x="18" y="40.6" text-anchor="middle">80°W</text><line class="tick" x1="28" y1="38" x2="28" y2="38.9"/><text class="tt" x="28" y="40.6" text-anchor="middle">70°W</text><line class="tick" x1="38" y1="38" x2="38" y2="38.9"/><text class="tt" x="38" y="40.6" text-anchor="middle">60°W</text><line class="tick" x1="48" y1="38" x2="48" y2="38.9"/><text class="tt" x="48" y="40.6" text-anchor="middle">50°W</text><line class="tick" x1="58" y1="38" x2="58" y2="38.9"/><text class="tt" x="58" y="40.6" text-anchor="middle">40°W</text><line class="tick" x1="0" y1="28" x2="-0.9" y2="28"/><text class="tt" x="-1.4" y="28.6" text-anchor="end">10°N</text><line class="tick" x1="0" y1="18" x2="-0.9" y2="18"/><text class="tt" x="-1.4" y="18.6" text-anchor="end">20°N</text><line class="tick" x1="0" y1="8" x2="-0.9" y2="8"/><text class="tt" x="-1.4" y="8.6" text-anchor="end">30°N</text><text class="tn" x="9.75" y="15.94" text-anchor="end">Cancún</text><text class="tn" x="33.29" y="20.13" text-anchor="start">San Juan</text><text class="tn" x="39.78" y="25.50" text-anchor="start">Bridgetown</text></svg>
+<svg class="thumb desk" viewBox="0 4 60 28" role="img" aria-label="Coverage map, cropped to 6 to 34°N, 98 to 38°W, with the strongest signal in the newest 7-day frame and five coastal cities">
+<rect class="sea" x="0" y="0" width="60" height="38"/><use href="#land"/><use href="#coast"/><path class="grid" d="M2 4V32M4 4V32M6 4V32M8 4V32M10 4V32M12 4V32M14 4V32M16 4V32M18 4V32M20 4V32M22 4V32M24 4V32M26 4V32M28 4V32M30 4V32M32 4V32M34 4V32M36 4V32M38 4V32M40 4V32M42 4V32M44 4V32M46 4V32M48 4V32M50 4V32M52 4V32M54 4V32M56 4V32M58 4V32M0 6H60M0 8H60M0 10H60M0 12H60M0 14H60M0 16H60M0 18H60M0 20H60M0 22H60M0 24H60M0 26H60M0 28H60M0 30H60" vector-effect="non-scaling-stroke"/><g class="soft"><use href="#afai"/></g><circle class="city" cx="11.15" cy="16.84" r=".27" vector-effect="non-scaling-stroke"/><circle class="city" cx="10.92" cy="17.37" r=".27" vector-effect="non-scaling-stroke"/><circle class="city" cx="10.54" cy="17.79" r=".27" vector-effect="non-scaling-stroke"/><circle class="city" cx="31.89" cy="19.53" r=".27" vector-effect="non-scaling-stroke"/><circle class="city" cx="38.38" cy="24.90" r=".27" vector-effect="non-scaling-stroke"/>
+<line class="tick" x1="8" y1="32" x2="8" y2="31.4"/><text class="tt" x="8" y="31.05" text-anchor="middle">90°W</text><line class="tick" x1="18" y1="32" x2="18" y2="31.4"/><text class="tt" x="18" y="31.05" text-anchor="middle">80°W</text><line class="tick" x1="28" y1="32" x2="28" y2="31.4"/><text class="tt" x="28" y="31.05" text-anchor="middle">70°W</text><line class="tick" x1="38" y1="32" x2="38" y2="31.4"/><text class="tt" x="38" y="31.05" text-anchor="middle">60°W</text><line class="tick" x1="48" y1="32" x2="48" y2="31.4"/><text class="tt" x="48" y="31.05" text-anchor="middle">50°W</text><line class="tick" x1="58" y1="32" x2="58" y2="31.4"/><text class="tt" x="58" y="31.05" text-anchor="middle">40°W</text><line class="tick" x1="0" y1="28" x2=".6" y2="28"/><text class="tt" x=".9" y="28.26">10°N</text><line class="tick" x1="0" y1="18" x2=".6" y2="18"/><text class="tt" x=".9" y="18.26">20°N</text><line class="tick" x1="0" y1="8" x2=".6" y2="8"/><text class="tt" x=".9" y="8.26">30°N</text><text class="tn" x="10.6" y="16.75" text-anchor="end">Cancún</text><text class="tn" x="32.4" y="19.8">San Juan</text><text class="tn" x="38.9" y="25.17">Bridgetown</text></svg>
 <svg class="thumb wide" viewBox="0 0 60 38" role="img" aria-label="Coverage map: 0 to 38°N, 98 to 38°W, with the strongest signal in the newest 7-day frame and five coastal cities">
 <rect class="sea" x="0" y="0" width="60" height="38"/><g clip-path="url(#w-all)"><use href="#land"/><use href="#coast"/><use href="#afai"/><use href="#cities"/></g>
 <line class="tick" x1="8" y1="38" x2="8" y2="37.1"/><text class="tt" x="8" y="36.6" text-anchor="middle">90°W</text><line class="tick" x1="18" y1="38" x2="18" y2="37.1"/><text class="tt" x="18" y="36.6" text-anchor="middle">80°W</text><line class="tick" x1="28" y1="38" x2="28" y2="37.1"/><text class="tt" x="28" y="36.6" text-anchor="middle">70°W</text><line class="tick" x1="38" y1="38" x2="38" y2="37.1"/><text class="tt" x="38" y="36.6" text-anchor="middle">60°W</text><line class="tick" x1="48" y1="38" x2="48" y2="37.1"/><text class="tt" x="48" y="36.6" text-anchor="middle">50°W</text><line class="tick" x1="58" y1="38" x2="58" y2="37.1"/><text class="tt" x="57.7" y="36.6" text-anchor="middle">40°W</text><line class="tick" x1="0" y1="28" x2="0.9" y2="28"/><text class="tt" x="1.4" y="28.6" text-anchor="start">10°N</text><line class="tick" x1="0" y1="18" x2="0.9" y2="18"/><text class="tt" x="1.4" y="18.6" text-anchor="start">20°N</text><line class="tick" x1="0" y1="8" x2="0.9" y2="8"/><text class="tt" x="1.4" y="8.6" text-anchor="start">30°N</text><text class="tn" x="9.75" y="15.94" text-anchor="end">Cancún</text><text class="tn" x="33.29" y="20.13" text-anchor="start">San Juan</text><text class="tn" x="39.78" y="25.50" text-anchor="start">Bridgetown</text></svg>
-<p class="thumbcap">Coverage 0–38°N, 98–38°W. Dots: the strongest signal in the 7-day frame of 20 Dec 2026 (relative). Rings: five coastal cities.</p>
+<p class="thumbcap"><span class="capdesk">Shown: 6–34°N of the full 0–38°N, 98–38°W coverage.</span><span class="capwide">Coverage 0–38°N, 98–38°W.</span> Dots: the strongest signal in the 7-day frame of 20 Dec 2026 (relative). Rings: five coastal cities.</p>
 </div>
 <details class="notes acc"><summary><h3>Notes</h3></summary>
 <ol>
